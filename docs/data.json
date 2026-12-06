@@ -1,124 +1,108 @@
 {
-  "generated_at": "2026-12-01T03:16:38.478565+00:00",
+  "generated_at": "2026-12-06T03:15:40.283845+00:00",
   "countries": {
     "Tanzania": [
       {
-        "login": "nyandajr",
-        "contributions": 89120
-      },
-      {
-        "login": "ebrahimHakimuddin",
-        "contributions": 54884
-      },
-      {
-        "login": "Ajmalleonard",
-        "contributions": 28997
-      },
-      {
-        "login": "cleven12",
-        "contributions": 12777
-      },
-      {
-        "login": "raydanielg",
-        "contributions": 10905
-      },
-      {
-        "login": "festomanolo",
-        "contributions": 8479
-      },
-      {
         "login": "alobit21",
-        "contributions": 6739
+        "contributions": 6750
       },
       {
         "login": "av-dev2",
-        "contributions": 6067
+        "contributions": 6520
       },
       {
         "login": "isonlycoolie",
-        "contributions": 5502
+        "contributions": 5504
       },
       {
         "login": "Heracraft",
-        "contributions": 5076
+        "contributions": 5330
       },
       {
         "login": "atilioobadia-cpu",
-        "contributions": 4926
+        "contributions": 4856
       },
       {
         "login": "tacheraSasi",
-        "contributions": 3954
+        "contributions": 4027
       },
       {
         "login": "Barakael",
-        "contributions": 3719
+        "contributions": 3745
       },
       {
         "login": "zuck30",
-        "contributions": 3361
+        "contributions": 3393
       },
       {
         "login": "APKnation",
-        "contributions": 3201
+        "contributions": 3227
+      },
+      {
+        "login": "johncharlessarwi-dot",
+        "contributions": 3214
       },
       {
         "login": "klaus-gudy",
         "contributions": 3023
       },
       {
-        "login": "johncharlessarwi-dot",
-        "contributions": 2819
-      },
-      {
         "login": "victorjudysen",
-        "contributions": 2450
+        "contributions": 2495
       },
       {
         "login": "ALTUM-02",
-        "contributions": 2446
+        "contributions": 2459
+      },
+      {
+        "login": "mwijay12",
+        "contributions": 1929
       },
       {
         "login": "cozej4",
-        "contributions": 1820
+        "contributions": 1881
+      },
+      {
+        "login": "Mickeydeveloper",
+        "contributions": 1592
+      },
+      {
+        "login": "dawillygene",
+        "contributions": 1590
+      },
+      {
+        "login": "fredy-me",
+        "contributions": 1356
+      },
+      {
+        "login": "dadyutenga",
+        "contributions": 1352
+      },
+      {
+        "login": "Jeccoman",
+        "contributions": 1351
       }
     ],
     "Kenya": [
       {
-        "login": "mauricegift",
-        "contributions": 190130
-      },
-      {
-        "login": "amdefiguy",
-        "contributions": 25104
-      },
-      {
-        "login": "mikeyhodl",
-        "contributions": 16013
-      },
-      {
         "login": "cmwrxh",
-        "contributions": 6953
-      },
-      {
-        "login": "wajahat-ali-mir-dev",
-        "contributions": 5546
+        "contributions": 6957
       },
       {
         "login": "Roy-Wanyoike",
-        "contributions": 5172
+        "contributions": 5176
       },
       {
         "login": "fbiego",
-        "contributions": 5092
-      },
-      {
-        "login": "Victor-Kipruto-Rop",
-        "contributions": 5083
+        "contributions": 5108
       },
       {
         "login": "erick-otenyo",
-        "contributions": 4835
+        "contributions": 4990
+      },
+      {
+        "login": "Victor-Kipruto-Rop",
+        "contributions": 4864
       },
       {
         "login": "eodenyire",
@@ -126,61 +110,73 @@
       },
       {
         "login": "xhclintohn",
-        "contributions": 4161
+        "contributions": 4203
       },
       {
-        "login": "Alidantech",
-        "contributions": 3371
+        "login": "iamvikshan",
+        "contributions": 3476
+      },
+      {
+        "login": "rauell1",
+        "contributions": 3422
       },
       {
         "login": "denniskigen",
-        "contributions": 3237
+        "contributions": 3329
       },
       {
         "login": "banta",
         "contributions": 2911
       },
       {
-        "login": "iamvikshan",
-        "contributions": 2730
-      },
-      {
         "login": "eojuma",
-        "contributions": 2673
+        "contributions": 2676
       },
       {
         "login": "dennismutuku2005",
-        "contributions": 2532
+        "contributions": 2538
       },
       {
         "login": "Raccoon254",
         "contributions": 2508
       },
       {
-        "login": "knnedy",
-        "contributions": 2324
+        "login": "rodneyosodo",
+        "contributions": 2500
       },
       {
-        "login": "rodneyosodo",
-        "contributions": 2318
+        "login": "knnedy",
+        "contributions": 2453
+      },
+      {
+        "login": "devlinuskibet",
+        "contributions": 2186
+      },
+      {
+        "login": "SiroDevs",
+        "contributions": 2183
+      },
+      {
+        "login": "karume-labs",
+        "contributions": 2137
+      },
+      {
+        "login": "kelvink96",
+        "contributions": 2126
       }
     ],
     "Uganda": [
-      {
-        "login": "rmkasendwa",
-        "contributions": 11398
-      },
       {
         "login": "GaspardKirira",
         "contributions": 7282
       },
       {
         "login": "BAGOMBEKA-JOB-DEV",
-        "contributions": 5798
+        "contributions": 5816
       },
       {
         "login": "PerezChris99",
-        "contributions": 5369
+        "contributions": 5408
       },
       {
         "login": "GenoJ83",
@@ -188,69 +184,73 @@
       },
       {
         "login": "peterbamuhigire",
-        "contributions": 4857
+        "contributions": 4864
       },
       {
         "login": "Baalmart",
-        "contributions": 4450
+        "contributions": 4475
       },
       {
         "login": "Mucunguzi256",
-        "contributions": 4213
+        "contributions": 4267
       },
       {
         "login": "MUKE-coder",
-        "contributions": 4032
-      },
-      {
-        "login": "Marcelofury",
-        "contributions": 2791
-      },
-      {
-        "login": "agabaandre",
-        "contributions": 2723
-      },
-      {
-        "login": "Alvin-Nahabwe",
-        "contributions": 2718
-      },
-      {
-        "login": "has2k1",
-        "contributions": 2579
-      },
-      {
-        "login": "OchiengPaul442",
-        "contributions": 2576
-      },
-      {
-        "login": "mozzy11",
-        "contributions": 2416
-      },
-      {
-        "login": "danielmarv",
-        "contributions": 2401
-      },
-      {
-        "login": "Chemistry2i",
-        "contributions": 2344
+        "contributions": 4049
       },
       {
         "login": "CalvinMagezi",
-        "contributions": 2314
+        "contributions": 2958
+      },
+      {
+        "login": "Alvin-Nahabwe",
+        "contributions": 2897
+      },
+      {
+        "login": "has2k1",
+        "contributions": 2826
+      },
+      {
+        "login": "Marcelofury",
+        "contributions": 2795
+      },
+      {
+        "login": "agabaandre",
+        "contributions": 2729
+      },
+      {
+        "login": "OchiengPaul442",
+        "contributions": 2603
+      },
+      {
+        "login": "mozzy11",
+        "contributions": 2578
+      },
+      {
+        "login": "Chemistry2i",
+        "contributions": 2476
+      },
+      {
+        "login": "danielmarv",
+        "contributions": 2439
       },
       {
         "login": "allannuwamanya",
-        "contributions": 2304
+        "contributions": 2305
       },
       {
         "login": "mherman22",
-        "contributions": 2133
+        "contributions": 2211
+      },
+      {
+        "login": "jabahum",
+        "contributions": 2118
       }
     ],
     "Rwanda": [
       {
         "login": "coolbeatz71",
-        "contributions": 32677
+        "contributions": 32743
       },
       {
         "login": "uparfait",
@@ -258,35 +258,31 @@
       },
       {
         "login": "AlineHub-tech",
-        "contributions": 25085
+        "contributions": 25113
       },
       {
         "login": "kajugadaniels",
-        "contributions": 19960
+        "contributions": 20626
       },
       {
         "login": "Kevin-The-Cyber-Coder",
-        "contributions": 7665
+        "contributions": 7711
       },
       {
         "login": "NdekoCode",
-        "contributions": 6555
+        "contributions": 6564
       },
       {
         "login": "Manzi-Elvis",
-        "contributions": 6084
+        "contributions": 6088
       },
       {
         "login": "Yackx-tx",
         "contributions": 5923
       },
       {
-        "login": "niyongaboemmy",
-        "contributions": 5175
-      },
-      {
         "login": "niyomugaboetiene",
-        "contributions": 4540
+        "contributions": 4554
       },
       {
         "login": "abeltony-prog",
@@ -297,36 +293,40 @@
         "contributions": 3690
       },
       {
-        "login": "Chaste-Djaziri",
-        "contributions": 3644
-      },
-      {
         "login": "Icyubahiro-Jay-P",
         "contributions": 3153
       },
       {
         "login": "nishimweprince",
-        "contributions": 2545
-      },
-      {
-        "login": "kawacukennedy",
-        "contributions": 2437
-      },
-      {
-        "login": "Moise-codes",
-        "contributions": 2417
+        "contributions": 2640
       },
       {
         "login": "brunorwanda4",
-        "contributions": 2372
-      },
-      {
-        "login": "Goal651",
-        "contributions": 2355
+        "contributions": 2516
       },
       {
         "login": "Derrick-MUGISHA",
-        "contributions": 2235
+        "contributions": 2482
+      },
+      {
+        "login": "kawacukennedy",
+        "contributions": 2441
+      },
+      {
+        "login": "Goal651",
+        "contributions": 2359
+      },
+      {
+        "login": "ishimweghislain",
+        "contributions": 2177
+      },
+      {
+        "login": "chrisszlycoen",
+        "contributions": 2127
+      },
+      {
+        "login": "dieumerci-niyonkuru",
+        "contributions": 2123
       }
     ],
     "Burundi": [
@@ -336,7 +336,7 @@
       },
       {
         "login": "yvartpro",
-        "contributions": 1676
+        "contributions": 1677
       },
       {
         "login": "Dylan-io",
@@ -355,12 +355,12 @@
         "contributions": 584
       },
       {
-        "login": "butofleury",
-        "contributions": 505
+        "login": "srugano",
+        "contributions": 512
       },
       {
-        "login": "srugano",
-        "contributions": 503
+        "login": "butofleury",
+        "contributions": 509
       },
       {
         "login": "tom-cruiser",
@@ -368,7 +368,7 @@
       },
       {
         "login": "Janeirohurley",
-        "contributions": 462
+        "contributions": 470
       },
       {
         "login": "AlexandervonWu",
@@ -380,7 +380,7 @@
       },
       {
         "login": "JubuNiyokoDev",
-        "contributions": 400
+        "contributions": 402
       },
       {
         "login": "Ndikuma",
@@ -391,15 +391,15 @@
         "contributions": 312
       },
       {
+        "login": "francisdanzo",
+        "contributions": 310
+      },
+      {
         "login": "amosndayikeza-dev",
-        "contributions": 262
+        "contributions": 281
       },
       {
         "login": "VincentDobingar",
-        "contributions": 240
-      },
-      {
-        "login": "francisdanzo",
         "contributions": 240
       },
       {
@@ -408,7 +408,7 @@
       },
       {
         "login": "kozetchanny52-gif",
-        "contributions": 235
+        "contributions": 236
       }
     ]
   }

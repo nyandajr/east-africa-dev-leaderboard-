@@ -42,11 +42,18 @@ SEARCH_URL = "https://api.github.com/search/users"
 PER_PAGE = 100
 MAX_PAGES = 10  # GitHub's search index caps any single query at 1,000 results
 
-# Fine-grained at the low end since that's where the real misses are
-# (documented: real candidates down to 11 followers) -- coarser higher up,
-# where there just aren't many East African accounts to begin with.
+# Floor of 7 followers, not 0 -- matches committers.top's own documented
+# minimum (confirmed during the investigation into why this project
+# switched away from it). Measured directly against location:"Tanzania":
+# followers 0..0 alone matches 3,363 accounts, 1..1 matches 754 -- almost
+# entirely dead/throwaway profiles whose location field happens to contain
+# the word, not real developers (the lowest real candidate found in the
+# original spot-check had 11 followers). Below 7 the noise swamps the
+# signal and multiplies runtime for no benefit; from 7 followers up, fine
+# buckets catch real deep candidates exactly like that one (7..9 alone
+# measured at 218 matches -- tractable).
 FOLLOWER_BUCKETS = [
-    (0, 0), (1, 1), (2, 2), (3, 4), (5, 9), (10, 19), (20, 49),
+    (7, 9), (10, 19), (20, 49),
     (50, 99), (100, 249), (250, 499), (500, 999),
     (1000, 2499), (2500, 4999), (5000, 9999), (10000, None),
 ]

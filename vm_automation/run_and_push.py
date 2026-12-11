@@ -16,8 +16,7 @@ from dotenv import load_dotenv
 REPO_DIR = Path(__file__).resolve().parent.parent
 SRC_DIR = REPO_DIR / "src"
 DATA_FILES = [
-    "data/history.csv", "docs/data.json",
-    "docs/committers_rank_badge.json", "docs/catchup_badge.json",
+    "data/history.csv", "docs/data.json", "docs/catchup_badge.json",
 ]
 
 sys.path.insert(0, str(SRC_DIR))

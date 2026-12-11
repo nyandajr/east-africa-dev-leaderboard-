@@ -10,6 +10,7 @@ pattern into this portfolio for one repo).
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone
 
 import requests
@@ -34,6 +35,31 @@ PROFILE_BADGE_COUNTRY = "Tanzania"
 GRAPHQL_URL = "https://api.github.com/graphql"
 
 
+def _graphql_request(query, variables, token):
+    """POSTs a GraphQL query, sleeping until reset and retrying if the
+    primary rate limit (5,000 points/hour) is hit, rather than raising.
+    Discovery now routinely finds thousands of candidates in a single
+    country (Kenya alone: 11,000+), so hitting this limit mid-run is
+    expected, not exceptional -- and nothing is saved until every country
+    finishes, so crashing here would silently lose the whole run.
+    """
+    while True:
+        resp = requests.post(
+            GRAPHQL_URL,
+            json={"query": query, "variables": variables},
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=30,
+        )
+        if resp.status_code == 403 and resp.headers.get("x-ratelimit-remaining") == "0":
+            reset_at = int(resp.headers.get("x-ratelimit-reset", time.time() + 60))
+            wait = max(reset_at - time.time(), 0) + 5
+            print(f"[update_leaderboard] GraphQL rate limit hit, sleeping {wait:.0f}s until reset")
+            time.sleep(wait)
+            continue
+        resp.raise_for_status()
+        return resp.json()
+
+
 def fetch_contributions(login, token):
     # Ranks by PUBLIC contributions (total minus GitHub's own
     # restrictedContributionsCount), not the raw total -- matches
@@ -53,14 +79,7 @@ def fetch_contributions(login, token):
       }
     }
     """
-    resp = requests.post(
-        GRAPHQL_URL,
-        json={"query": query, "variables": {"login": login}},
-        headers={"Authorization": f"Bearer {token}"},
-        timeout=30,
-    )
-    resp.raise_for_status()
-    data = resp.json()
+    data = _graphql_request(query, {"login": login}, token)
     try:
         collection = data["data"]["user"]["contributionsCollection"]
         total = collection["contributionCalendar"]["totalContributions"]
@@ -85,14 +104,7 @@ def fetch_recent_daily_pace(login, token, days=PACE_WINDOW_DAYS):
       }
     }
     """
-    resp = requests.post(
-        GRAPHQL_URL,
-        json={"query": query, "variables": {"login": login}},
-        headers={"Authorization": f"Bearer {token}"},
-        timeout=30,
-    )
-    resp.raise_for_status()
-    data = resp.json()
+    data = _graphql_request(query, {"login": login}, token)
     try:
         weeks = data["data"]["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]
         all_days = [d["contributionCount"] for w in weeks for d in w["contributionDays"]]

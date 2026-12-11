@@ -23,12 +23,11 @@ from config import BOARD_SIZE_PER_COUNTRY
 
 DATA_JSON = os.path.join(REPO_DIR, "docs", "data.json")
 HISTORY_CSV = os.path.join(REPO_DIR, "data", "history.csv")
-COMMITTERS_BADGE_JSON = os.path.join(REPO_DIR, "docs", "committers_rank_badge.json")
 CATCHUP_BADGE_JSON = os.path.join(REPO_DIR, "docs", "catchup_badge.json")
 PACE_WINDOW_DAYS = 14
 
-# The login whose committers.top rank gets published as a self-hosted
-# shields.io endpoint badge (see fetch_committers_rank below).
+# The login whose "path to #1" rank-on-this-board gets published as a
+# self-hosted shields.io endpoint badge (see write_catchup_badge below).
 PROFILE_BADGE_LOGIN = "nyandajr"
 PROFILE_BADGE_COUNTRY = "Tanzania"
 
@@ -72,22 +71,6 @@ def fetch_contributions(login, token):
         return None
 
 
-def fetch_committers_rank(login, country):
-    """Pulls committers.top's own rank-only JSON feed and finds login's
-    1-indexed position, for the self-hosted profile badge below. Returns
-    None if the feed is unreachable or login isn't listed (don't want a
-    stale badge on a transient failure -- caller keeps the last badge in
-    that case rather than overwriting it with an error state).
-    """
-    try:
-        resp = requests.get(f"https://committers.top/rank_only/{country.lower()}.json", timeout=15)
-        resp.raise_for_status()
-        users = resp.json().get("user", [])
-        return users.index(login) + 1
-    except (requests.RequestException, ValueError):
-        return None
-
-
 def fetch_recent_daily_pace(login, token, days=PACE_WINDOW_DAYS):
     """Average daily contribution count over the last `days` days, from
     GitHub's own contribution calendar -- used to project a realistic
@@ -123,9 +106,8 @@ def fetch_recent_daily_pace(login, token, days=PACE_WINDOW_DAYS):
 def write_catchup_badge(countries, token):
     """If PROFILE_BADGE_LOGIN isn't #1 in their country, projects how many
     days at current relative pace it'd take to close the gap, and
-    publishes it as a self-hosted badge -- same reasoning as the
-    committers.top rank badge: a real, live-computed number instead of a
-    one-off answer that goes stale the moment it's given.
+    publishes it as a self-hosted badge -- a real, live-computed number
+    instead of a one-off answer that goes stale the moment it's given.
     """
     board = countries.get(PROFILE_BADGE_COUNTRY, [])
     if not board:
@@ -169,28 +151,12 @@ def write_catchup_badge(countries, token):
         json.dump(badge, f, indent=2)
 
 
-def write_committers_badge(rank, country):
-    if rank is None:
-        print("[update_leaderboard] committers.top rank unavailable, leaving badge as-is")
-        return
-    badge = {
-        "schemaVersion": 1,
-        "label": "committers.top rank",
-        "message": f"#{rank} {country}",
-        "color": "00bfff",
-        "labelColor": "050b18",
-    }
-    with open(COMMITTERS_BADGE_JSON, "w") as f:
-        json.dump(badge, f, indent=2)
-    print(f"[update_leaderboard] {PROFILE_BADGE_LOGIN} is #{rank} on committers.top/{country}")
-
-
 def run(token=None):
     token = token or os.environ.get("GITHUB_TOKEN")
     if not token:
         raise SystemExit("GITHUB_TOKEN not set -- GraphQL requires an authenticated token")
 
-    candidates_by_country = discover.discover_all()
+    candidates_by_country = discover.discover_all(token)
 
     countries = {}
     for country, candidates in candidates_by_country.items():
@@ -201,11 +167,11 @@ def run(token=None):
             if count is not None and count > 0:
                 results.append({"login": login, "contributions": count})
             elif count == 0:
-                # committers.top's candidate pool includes accounts with
-                # zero real public activity this year -- being tracked by
-                # them doesn't make someone a top contributor, so they're
-                # dropped from the board rather than padding it with
-                # inactive names.
+                # discover.py's location-search candidate pool includes
+                # accounts with zero real public activity this year --
+                # showing up in a search doesn't make someone a top
+                # contributor, so they're dropped from the board rather
+                # than padding it with inactive names.
                 print(f"[update_leaderboard] {country} — {login}: 0 (excluded, no real activity)")
         results.sort(key=lambda r: r["contributions"], reverse=True)
         countries[country] = results[:BOARD_SIZE_PER_COUNTRY]
@@ -229,8 +195,6 @@ def run(token=None):
                 f.write(f"{generated_at},{country},{r['login']},{r['contributions']}\n")
     print(f"[update_leaderboard] appended to {HISTORY_CSV}")
 
-    rank = fetch_committers_rank(PROFILE_BADGE_LOGIN, PROFILE_BADGE_COUNTRY)
-    write_committers_badge(rank, PROFILE_BADGE_COUNTRY)
     write_catchup_badge(countries, token)
 
     return countries

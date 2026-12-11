@@ -1,50 +1,118 @@
-"""Phase A: candidate discovery, sourced from committers.top's own public
-rank feed rather than re-deriving a candidate pool from scratch.
+"""Phase A: candidate discovery, via GitHub's own Search API.
 
-The original approach used GitHub's Search API (location:"<country>",
-sorted by followers) and capped the shortlist at 40 per country. That
-missed real, highly active developers badly: a live spot-check against
-committers.top/tanzania_public found 9 developers with 1,500-4,000+
-contributions each who all ranked beyond followers-rank 100 (one as
-deep as rank 645 -- Barakael, 11 followers), and a 10th (av-dev2) whose
-location field is "dar es salaam" with no country name in it at all,
-so no location-text search would ever find them regardless of depth.
+Previously sourced straight from committers.top's public
+rank_only/<country>.json feed (see classify.py's docstring and the
+README for why that was adopted -- it solved discovery at a scale this
+project couldn't replicate with a naive GitHub Search API call).
+Dropped on 2026-12-11 after committers.top started silently excluding
+any account whose yearly contribution volume crosses an undisclosed
+automation threshold -- an upstream editorial decision this board has
+no visibility into, and one that had already removed this project's
+own maintainer from consideration. There's no way to tell who else it's
+silently dropping, which defeats the point of running an independent
+leaderboard: it would just be re-publishing committers.top's own blind
+spots under a different name.
 
-committers.top has already solved discovery at a scale (GH Archive-based
-crawling, not a per-request API) this project can't replicate every 5
-days. Its rank_only/<country>.json feed is the same data this repo
-already pulls for its own committers.top rank badge -- confirmed live
-to contain all 10 of the above (256/256 Tanzania candidates total).
+Two problems the original naive GitHub-Search-only approach had, that
+committers.top solved and this replacement now has to solve itself:
 
-This phase is intentionally "trust their discovery, verify everything
-else": classify.py (Phase B) is this project's actual differentiator,
-flagging FARMED/IMPORTED_HISTORY accounts that a raw contribution count
--- committers.top's or GitHub's own -- doesn't distinguish.
+  1. GitHub's search index only exposes ~1,000 results per query
+     (10 pages x 100), sorted by followers by default -- naively taking
+     the top N by followers misses deep, low-follower/high-activity
+     accounts. A live spot-check before switching to committers.top
+     found 9 Tanzanian devs with 1,500-4,000+ contributions each who
+     all ranked beyond followers-rank 100 (one as deep as rank 645, 11
+     followers). Solved here by bucketing each query across
+     followers:<a>..<b> ranges and paginating every bucket fully,
+     instead of one followers-sorted top-N call -- this enumerates
+     every matching account, not just the most-followed ones.
+  2. Some real candidates have only a city in their location field, no
+     country name at all (av-dev2: "dar es salaam", no "Tanzania").
+     Solved by also querying each country's major cities and merging/
+     deduping with the country-name query.
 """
+
+import time
 
 import requests
 
-from config import COUNTRIES
+from config import COUNTRY_LOCATIONS
 
-RANK_FEED_URL = "https://committers.top/rank_only/{country}.json"
+SEARCH_URL = "https://api.github.com/search/users"
+PER_PAGE = 100
+MAX_PAGES = 10  # GitHub's search index caps any single query at 1,000 results
+
+# Fine-grained at the low end since that's where the real misses are
+# (documented: real candidates down to 11 followers) -- coarser higher up,
+# where there just aren't many East African accounts to begin with.
+FOLLOWER_BUCKETS = [
+    (0, 0), (1, 1), (2, 2), (3, 4), (5, 9), (10, 19), (20, 49),
+    (50, 99), (100, 249), (250, 499), (500, 999),
+    (1000, 2499), (2500, 4999), (5000, 9999), (10000, None),
+]
 
 
-def discover_country(country):
-    """Returns every candidate committers.top tracks for `country`."""
-    resp = requests.get(RANK_FEED_URL.format(country=country.lower()), timeout=30)
+def _search_page(query, page, token):
+    headers = {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
+    resp = requests.get(SEARCH_URL, params={"q": query, "per_page": PER_PAGE, "page": page},
+                         headers=headers, timeout=30)
+    if resp.status_code == 403:
+        # Secondary rate limit -- back off once rather than silently
+        # dropping this page's candidates.
+        time.sleep(60)
+        resp = requests.get(SEARCH_URL, params={"q": query, "per_page": PER_PAGE, "page": page},
+                             headers=headers, timeout=30)
     resp.raise_for_status()
-    logins = resp.json().get("user", [])
-    return [{"login": login, "country": country} for login in logins]
+    time.sleep(2)  # stay well under the 30 req/min authenticated search limit
+    return resp.json()
 
 
-def discover_all():
+def _search_bucket(location, lo, hi, token):
+    followers_q = f"{lo}..{hi}" if hi is not None else f">={lo}"
+    query = f'location:"{location}" followers:{followers_q} type:user'
+    logins = []
+    page = 1
+    while page <= MAX_PAGES:
+        items = _search_page(query, page, token).get("items", [])
+        logins.extend(item["login"] for item in items)
+        if len(items) < PER_PAGE:
+            return logins
+        page += 1
+    # Hit the 1,000-result ceiling on a bucket that was supposed to stay
+    # under it -- split it further rather than silently truncating.
+    if hi is None:
+        mid = lo + 10000
+        return _search_bucket(location, lo, mid, token) + _search_bucket(location, mid + 1, None, token)
+    if hi > lo:
+        mid = lo + (hi - lo) // 2
+        return _search_bucket(location, lo, mid, token) + _search_bucket(location, mid + 1, hi, token)
+    return logins  # lo == hi and still over 1,000 -- nothing finer to split into
+
+
+def discover_country(country, token):
+    """Returns every GitHub account findable via Search API across the
+    country's name and its major cities, deduped.
+    """
+    seen = set()
+    candidates = []
+    for location in COUNTRY_LOCATIONS[country]:
+        for lo, hi in FOLLOWER_BUCKETS:
+            for login in _search_bucket(location, lo, hi, token):
+                if login not in seen:
+                    seen.add(login)
+                    candidates.append({"login": login, "country": country})
+    return candidates
+
+
+def discover_all(token):
     all_candidates = {}
-    for country in COUNTRIES:
-        found = discover_country(country)
+    for country in COUNTRY_LOCATIONS:
+        found = discover_country(country, token)
         print(f"[discover] {country}: {len(found)} candidates")
         all_candidates[country] = found
     return all_candidates
 
 
 if __name__ == "__main__":
-    discover_all()
+    import os
+    discover_all(os.environ["GITHUB_TOKEN"])

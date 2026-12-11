@@ -19,18 +19,31 @@ nobody the wiser.
 ## How it works
 
 **Discovery** (`src/discover.py`): candidates per country come straight
-from committers.top's own public `rank_only/<country>.json` feed — not
-re-derived from GitHub's Search API. An earlier version shortlisted the
-top 40 candidates per country by GitHub follower count, which turned out
-to miss real, highly active developers badly: a live spot-check against
+from GitHub's own Search API — not from committers.top. This project
+originally shortlisted candidates from committers.top's public
+`rank_only/<country>.json` feed, after an even earlier version (the top
+40 per country by GitHub follower count) turned out to miss real,
+highly active developers badly: a live spot-check against
 committers.top/tanzania_public found 9 developers with 1,500-4,000+
 contributions each who all ranked beyond followers-rank 100 (one as deep
 as rank 645), plus a 10th whose location field doesn't contain the
 country's name at all, so no location-text search would ever surface
-them. committers.top has already solved discovery at a scale (GH
-Archive-based crawling) this project can't replicate every 5 days, so
-this project now trusts their discovery and focuses its own effort on
-the part that's actually its differentiator: classification.
+them. committers.top's own GH Archive-based crawling solved both
+problems at a scale this project couldn't replicate — until 2026-12-01,
+when it started silently excluding any account whose yearly contribution
+volume crosses an undisclosed threshold, on the theory that activity
+that high is automation. That's an upstream editorial call this board
+has no visibility into, and it had already removed this project's own
+maintainer from committers.top's feed — with no way to tell who else it
+was quietly dropping. Re-publishing someone else's blind spots under an
+"independent" leaderboard defeats the point, so discovery was moved back
+onto GitHub's own Search API on 2026-12-11, this time solving the two
+original problems directly: querying each country's name *and* its major
+cities (catches location fields with no country name in them), and
+bucketing every query by follower-count range instead of taking a single
+followers-sorted top-N (catches real candidates no matter how few
+followers they have, since GitHub's search index only exposes ~1,000
+results per unbucketed query).
 
 **Classification** (`src/classify.py`, investigative tool, not applied to
 the published board): samples a candidate's own (non-fork) repos and
@@ -41,10 +54,9 @@ messages like "commit 5000" landing multiple-per-timestamp — how
 itself), `AUTOMATED_PIPELINE` (regular intervals with real, content-aware
 messages — legitimate cron-driven pipelines), or `ORGANIC`. This was
 wired into the live ranking briefly (excluding `FARMED` accounts
-outright) but reverted by request — the board now counts everyone
-committers.top tracks, same as their own methodology, with
-`classify.py` available to run standalone for anyone who wants the
-classification without it affecting who's ranked.
+outright) but reverted by request — the board counts everyone
+`discover.py` finds, with `classify.py` available to run standalone for
+anyone who wants the classification without it affecting who's ranked.
 
 **Refresh** (`src/update_leaderboard.py`): for every candidate, pulls
 their real
